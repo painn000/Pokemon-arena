@@ -166,7 +166,7 @@ const $=s=>document.querySelector(s),status=$('#status');
 try {
  const {GLTFLoader}=await import('https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
  const loader=new GLTFLoader();
- loader.load('https://cdn.nostalgia64.xyz/assets/pokemon-champions/models/Charizard/model.glb',gltf=>{
+ loader.load('https://cdn.nostalgia64.xyz/assets/pokemon-champions/models/charizard/Charizard.glb',gltf=>{
   const model=gltf.scene;model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const height=Math.max(size.y,.001);model.scale.setScalar(3.35/height);model.position.set(-center.x*model.scale.x,-bounds.min.y*model.scale.y,-center.z*model.scale.z);
