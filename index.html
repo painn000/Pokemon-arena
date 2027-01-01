@@ -74,8 +74,87 @@ function trainer(x,z,coat,skin,hair){let g=new THREE.Group();const body=new THRE
 const t1=trainer(-5.4,5.2,0x2777bd,0xe9b58e,0x263342),t2=trainer(5.4,-5.2,0xb64d42,0xc98d68,0x392c2a);
 function ball(x,z){let g=new THREE.Group();let red=new THREE.Mesh(new THREE.SphereGeometry(.32,18,12,0,Math.PI*2,0,Math.PI),mat(0xd93637));let white=new THREE.Mesh(new THREE.SphereGeometry(.32,18,12,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(0xe9edf0));g.add(red,white);let band=new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,24),mat(0x26313b));band.rotation.x=Math.PI/2;g.add(band);let button=new THREE.Mesh(new THREE.CircleGeometry(.09,16),mat(0xffffff));button.position.set(0,0,.315);g.add(button);g.position.set(x,.65,z);scene.add(g);return g}
 const b1=ball(-5.4,5.2),b2=ball(5.4,-5.2);
-function makeCharizard(){let g=new THREE.Group(),orange=mat(0xe87932),belly=mat(0xf4c17b),wing=mat(0x633f37),dark=mat(0x49332c);function add(geo,m,x,y,z,sx=1,sy=1,sz=1){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o}add(new THREE.SphereGeometry(.67,20,16),orange,0,1.05,0, .85,1.1,.7);add(new THREE.SphereGeometry(.48,16,12),belly,0,1.05,.48,.8,1,.25);add(new THREE.SphereGeometry(.43,18,14),orange,0,2.0,.03,.8,.85,.75);add(new THREE.ConeGeometry(.12,.4,8),belly,-.18,1.72,.38,1,1,1);add(new THREE.ConeGeometry(.12,.4,8),belly,.18,1.72,.38,1,1,1);for(let s of [-1,1]){add(new THREE.ConeGeometry(.1,.45,8),belly,s*.28,2.43,.02);let w=add(new THREE.BufferGeometry(),wing, s*.78,1.65,-.08);let verts=new Float32Array([0,0,0,s*.95,.8,-.12,s*1.1,-.25,-.1,s*.45,-.5,0]);w.geometry.setAttribute('position',new THREE.BufferAttribute(verts,3));w.geometry.setIndex([0,1,2,0,2,3]);w.geometry.computeVertexNormals();w.material.side=THREE.DoubleSide;add(new THREE.CapsuleGeometry(.14,.55,3,8),orange,s*.42,.55,0,s>0?1:1,1,1)}let tail=add(new THREE.CapsuleGeometry(.12,1.0,4,8),orange,0,.5,-.7);tail.rotation.x=1.0;let flame=add(new THREE.ConeGeometry(.2,.65,10),mat(0xff9a27),0,.45,-1.35);flame.rotation.x=Math.PI;return g}
-function makeBlastoise(){let g=new THREE.Group(),blue=mat(0x438eb4),shell=mat(0x76513a),rim=mat(0xd6b37b),cream=mat(0xe6d6ad),dark=mat(0x26313b);function add(geo,m,x,y,z,sx=1,sy=1,sz=1){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o}add(new THREE.SphereGeometry(.7,20,16),blue,0,1.0,0,1,.95,.8);add(new THREE.SphereGeometry(.72,20,14),shell,0,1.12,-.32,1.05,1,.55);add(new THREE.TorusGeometry(.67,.1,10,24),rim,0,1.05,-.16,1,1,.85);add(new THREE.SphereGeometry(.43,18,14),blue,0,1.95,.05,.85,.85,.8);add(new THREE.SphereGeometry(.32,16,12),cream,0,1.92,.38,.9,.72,.35);for(let s of [-1,1]){add(new THREE.CylinderGeometry(.12,.18,.85,12),blue,s*.72,.95,.08,.9,1,1);add(new THREE.CylinderGeometry(.13,.18,.65,12),blue,s*.35,.35,.08);let cannon=add(new THREE.CylinderGeometry(.11,.15,.75,12),rim,s*.5,1.72,-.3);cannon.rotation.z=-s*.32;let muzzle=add(new THREE.CylinderGeometry(.16,.16,.08,12),dark,s*.62,2.08,-.42);muzzle.rotation.z=-s*.32;add(new THREE.CylinderGeometry(.16,.2,.55,12),blue,s*.43,.35,.0)}return g}
+function makeCharizard(){
+ let g=new THREE.Group(),orange=mat(0xe87932,.72),belly=mat(0xf4c17b,.88),wing=mat(0x633f37,.82),wingLight=mat(0x9b5540),horn=mat(0xf3d7a0),claw=mat(0xf0d6a0),eye=mat(0xffdf55,.35),black=mat(0x18202a,.35),nostril=mat(0x5a2c20);
+ function add(geo,m,x,y,z,sx=1,sy=1,sz=1){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+ // Tělo, hrudník a břicho
+ add(new THREE.SphereGeometry(.68,32,24),orange,0,1.08,0,.86,1.12,.72);
+ add(new THREE.SphereGeometry(.49,28,20),belly,0,1.08,.46,.78,1.02,.25);
+ add(new THREE.SphereGeometry(.43,28,20),orange,0,2.02,.02,.82,.86,.75);
+ add(new THREE.SphereGeometry(.31,24,16),belly,0,1.86,.34,.82,.56,.25);
+ // Čenich a výraz obličeje
+ add(new THREE.SphereGeometry(.25,20,14),orange,0,1.91,.56,.95,.58,.52);
+ for(let side of [-1,1]){
+  add(new THREE.SphereGeometry(.105,16,12),eye,side*.205,2.12,.55,.82,1.12,.45);
+  add(new THREE.SphereGeometry(.047,12,10),black,side*.205,2.115,.598,.8,1.1,.4);
+  add(new THREE.SphereGeometry(.035,10,8),mat(0xffffff),side*.225,2.16,.62,.7,.7,.4);
+  add(new THREE.ConeGeometry(.105,.43,8),horn,side*.27,2.49,-.02,1,1,1).rotation.z=side*-.22;
+  add(new THREE.SphereGeometry(.045,10,8),nostril,side*.105,1.99,.79,.8,.7,.5);
+  // Ramena, paže, dlaně a tři drápky
+  let arm=add(new THREE.CapsuleGeometry(.145,.53,5,12),orange,side*.57,1.35,.03);arm.rotation.z=side*.32;
+  add(new THREE.SphereGeometry(.19,16,12),orange,side*.72,1.02,.17,.9,.72,.8);
+  for(let k=-1;k<=1;k++)add(new THREE.ConeGeometry(.045,.19,8),claw,side*.72+k*.105,.91,.29,1,1,1).rotation.x=.25;
+  // Silné nohy a chodidla
+  let leg=add(new THREE.CapsuleGeometry(.2,.48,5,12),orange,side*.35,.48,.08);leg.rotation.z=side*.12;
+  add(new THREE.SphereGeometry(.25,16,12),orange,side*.37,.22,.28,1.15,.55,1.25);
+  for(let k=-1;k<=1;k++)add(new THREE.ConeGeometry(.055,.18,8),claw,side*.37+k*.13,.15,.46,1,1,1).rotation.x=.4;
+ }
+ // Křídla – kožená blána, okraj a výrazné kostěné prsty
+ for(let side of [-1,1]){
+  const wingGroup=new THREE.Group();wingGroup.position.set(side*.55,1.72,-.12);g.add(wingGroup);
+  const pts=side===1?[[0,0,0],[1.45,.95,-.08],[1.2,-.55,-.12],[.45,-.48,.02]]:[[0,0,0],[-1.45,.95,-.08],[-1.2,-.55,-.12],[-.45,-.48,.02]];
+  const verts=new Float32Array(pts.flat());const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(verts,3));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
+  const membrane=new THREE.Mesh(geo,wing);membrane.material.side=THREE.DoubleSide;membrane.castShadow=true;wingGroup.add(membrane);
+  function rib(x,y,z,ex,ey,ez){let d=new THREE.Vector3(ex-x,ey-y,ez-z),m=new THREE.Mesh(new THREE.CylinderGeometry(.025,.045,d.length(),8),wingLight);m.position.set((x+ex)/2,(y+ey)/2,(z+ez)/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());wingGroup.add(m)}
+  rib(0,0,0,side*1.45,.95,-.08);rib(0,0,0,side*1.2,-.55,-.12);rib(side*.12,-.05,0,side*1.1,.1,-.1);
+  wingGroup.userData.wing=true;wingGroup.userData.side=side;
+ }
+ // Dlouhý článkovaný ocas a plamen ve třech barvách
+ let tail=add(new THREE.CapsuleGeometry(.105,.92,6,12),orange,0,.62,-.72);tail.rotation.x=1.05;tail.rotation.z=-.12;
+ add(new THREE.SphereGeometry(.14,16,12),orange,0,.15,-1.22,1,1,1);
+ add(new THREE.ConeGeometry(.23,.72,16),mat(0xff4a16,.45),0,.42,-1.48).rotation.x=Math.PI;
+ add(new THREE.ConeGeometry(.13,.48,14),mat(0xffd34e,.35),0,.4,-1.51).rotation.x=Math.PI;
+ add(new THREE.ConeGeometry(.065,.25,12),mat(0xffffff,.25),0,.38,-1.53).rotation.x=Math.PI;
+ return g
+}
+function makeBlastoise(){
+ let g=new THREE.Group(),blue=mat(0x438eb4,.68),blueLight=mat(0x6ab5d1,.62),shell=mat(0x76513a,.8),shellLight=mat(0x9b704d,.8),rim=mat(0xd6b37b,.55),cream=mat(0xe6d6ad,.9),dark=mat(0x26313b,.5),claw=mat(0xe9d9b8),eye=mat(0xf5df85,.35),black=mat(0x17232b,.3);
+ function add(geo,m,x,y,z,sx=1,sy=1,sz=1){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+ // Krunýř, silný lem a jednotlivé pancéřové štíty
+ add(new THREE.SphereGeometry(.78,32,24),shell,0,1.12,-.34,1.13,1.02,.72);
+ add(new THREE.TorusGeometry(.72,.12,12,40),rim,0,1.08,-.03,1.12,1,.88);
+ add(new THREE.SphereGeometry(.65,24,18),shellLight,0,1.17,-.55,1.02,.91,.55);
+ for(let i=0;i<6;i++){let ang=i/6*Math.PI*2;let plate=add(new THREE.SphereGeometry(.34,16,12),shell,Math.cos(ang)*.52,1.15+Math.sin(ang)*.48,-.78,.85,.82,.18);plate.rotation.z=-ang*.25}
+ // Břicho a krk
+ add(new THREE.SphereGeometry(.68,28,20),blue,0,1.02,.12,1,.96,.8);
+ add(new THREE.SphereGeometry(.48,24,18),cream,0,1.13,.62,.92,.9,.28);
+ add(new THREE.SphereGeometry(.43,28,20),blue,0,1.98,.12,.86,.85,.76);
+ add(new THREE.SphereGeometry(.3,20,14),blueLight,0,1.82,.48,1,.58,.42);
+ // Oči, obočí a ústa
+ for(let side of [-1,1]){
+  add(new THREE.SphereGeometry(.12,18,14),eye,side*.22,2.12,.49,.9,1.05,.5);
+  add(new THREE.SphereGeometry(.055,14,10),black,side*.22,2.1,.545,.8,1,.45);
+  add(new THREE.SphereGeometry(.026,10,8),mat(0xffffff),side*.24,2.14,.57);
+  let brow=add(new THREE.BoxGeometry(.24,.065,.09),blue,side*.22,2.27,.49);brow.rotation.z=side*-.18;
+  add(new THREE.SphereGeometry(.035,10,8),dark,side*.12,1.9,.68,.8,.7,.5);
+  // Robustní paže, prsty a nohy
+  let arm=add(new THREE.CapsuleGeometry(.2,.55,5,12),blue,side*.73,1.12,.06);arm.rotation.z=side*.22;
+  add(new THREE.SphereGeometry(.23,18,14),blueLight,side*.78,.79,.18,1,.75,.9);
+  for(let k=-1;k<=1;k++)add(new THREE.ConeGeometry(.05,.16,8),claw,side*.78+k*.12,.69,.31,1,1,1).rotation.x=.35;
+  let leg=add(new THREE.CapsuleGeometry(.23,.45,5,12),blue,side*.43,.42,.02);leg.rotation.z=side*-.1;
+  add(new THREE.SphereGeometry(.28,18,14),blue,side*.45,.2,.26,1.2,.55,1.25);
+  for(let k=-1;k<=1;k++)add(new THREE.ConeGeometry(.05,.16,8),claw,side*.45+k*.14,.13,.46,1,1,1).rotation.x=.4;
+  // Kanóny: základna, kovový plášť, tmavý otvor a vnitřní odlesk
+  let base=add(new THREE.CylinderGeometry(.19,.24,.28,16),blueLight,side*.5,1.67,-.39);base.rotation.z=-side*.3;
+  let cannon=add(new THREE.CylinderGeometry(.145,.19,.72,16),rim,side*.62,1.94,-.5);cannon.rotation.z=-side*.3;
+  let muzzle=add(new THREE.CylinderGeometry(.17,.17,.07,20),dark,side*.69,2.28,-.61);muzzle.rotation.z=-side*.3;
+  let inner=add(new THREE.CircleGeometry(.105,20),black,side*.69,2.28,-.655);inner.rotation.x=Math.PI/2;
+  add(new THREE.TorusGeometry(.17,.035,8,20),shellLight,side*.69,2.28,-.65);
+ }
+ // Malý pancéřový ocas
+ let tail=add(new THREE.ConeGeometry(.22,.62,12),blue,0,.7,-.93);tail.rotation.x=-1.05;tail.rotation.z=Math.PI;
+ return g
+}
 const c1=makeCharizard();c1.position.set(-2.2,.3,1.8);c1.rotation.y=-.35;scene.add(c1);
 const c2=makeBlastoise();c2.position.set(2.2,.3,-1.8);c2.rotation.y=Math.PI+.35;scene.add(c2);c1.visible=false;c2.visible=false;
 const particles=[];function burst(pos,color){for(let i=0;i<18;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(color));m.position.copy(pos);scene.add(m);particles.push({m,v:new THREE.Vector3((Math.random()-.5)*.18,Math.random()*.2,(Math.random()-.5)*.18),life:1})}}
