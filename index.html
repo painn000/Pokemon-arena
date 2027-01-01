@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a24"><title>Pokémon Arena — prototyp 0.1</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a24;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+.top{display:flex;justify-content:space-between;gap:8px;padding-top:10px}.panel{background:linear-gradient(135deg,#102334eF,#182b3deF);border:1px solid #8bb5c566;border-radius:13px;padding:10px 12px;box-shadow:0 6px 24px #0006;min-width:42%;backdrop-filter:blur(8px)}
+.name{font-weight:800;font-size:14px}.sub{font-size:11px;color:#b9cddd;margin-top:2px}.bar{height:8px;background:#344653;border-radius:9px;margin-top:8px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#65d98b,#c3e66b);transition:width .35s}
+.enemy .fill{background:linear-gradient(90deg,#e9a44d,#f06a56)}.bottom{padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px}
+.status{align-self:center;background:#101d2bd9;border:1px solid #91b9d355;border-radius:30px;padding:7px 14px;font-size:12px;text-align:center;max-width:95%}
+.controls{pointer-events:auto;background:#0d1924ed;border:1px solid #89abc455;border-radius:17px;padding:11px;backdrop-filter:blur(10px)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:1px solid #88a9bd55;border-radius:11px;background:linear-gradient(180deg,#29465c,#1b3042);color:white;padding:12px 8px;font-size:13px;font-weight:750;min-height:47px;touch-action:manipulation}
+button:active{transform:scale(.98);filter:brightness(1.25)}button:disabled{opacity:.35}
+#throw{width:100%;background:linear-gradient(180deg,#e7a74f,#a95b27);color:#1d160d;border:1px solid #ffe0a0}
+#restart{width:100%;margin-top:8px;background:#263747}
+.hint{font-size:10px;color:#9eb4c3;text-align:center;margin-top:7px}
+@media(min-width:700px){.hud{padding:18px 24px}.panel{min-width:230px}.controls{width:360px;align-self:center}.top{padding-top:0}.bottom{padding-bottom:18px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div class="hud">
+ <div class="top">
+  <div class="panel"><div class="name">CHARIZARD <span style="color:#ffb36b">◆</span></div><div class="sub">Ohnivý typ · Lv. 50</div><div class="bar"><div id="hp1" class="fill"></div></div><div class="sub" id="hptext1">180 / 180 HP</div></div>
+  <div class="panel enemy"><div class="name">BLASTOISE <span style="color:#8edcff">◆</span></div><div class="sub">Vodní typ · Lv. 50</div><div class="bar"><div id="hp2" class="fill"></div></div><div class="sub" id="hptext2">180 / 180 HP</div></div>
+ </div>
+ <div class="bottom">
+  <div class="status" id="status">Aréna připravena. Vypusť svého Pokémona!</div>
+  <div class="controls">
+   <button id="throw">🔴 VYPUSTIT POKÉMONY</button>
+   <div class="actions" id="actions" style="display:none;margin-top:8px">
+    <button data-move="0">🔥 Ohnivý útok</button><button data-move="1">🪽 Dračí úder</button>
+    <button data-move="2">⚡ Rychlý útok</button><button data-move="3">🛡️ Obranný postoj</button>
+   </div>
+   <button id="restart">↻ Restartovat souboj</button>
+   <div class="hint">Prototyp 0.1 · 3D aréna · ovládání dotykem</div>
+  </div>
+ </div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game'), scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fc3d0);scene.fog=new THREE.Fog(0x9fc3d0,22,65);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,150);camera.position.set(0,8.5,19);camera.lookAt(0,1.3,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdff4ff,0x40513c,2));
+const sun=new THREE.DirectionalLight(0xffedcf,3.2);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x527b55),stone=mat(0x777e7a),edge=mat(0x394b4b),gold=mat(0xc69b55,.45,.5);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(22,80),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const arena=new THREE.Mesh(new THREE.CylinderGeometry(8.7,9.2,.35,64),stone);arena.position.y=.05;arena.receiveShadow=true;arena.castShadow=true;scene.add(arena);
+const top=new THREE.Mesh(new THREE.CylinderGeometry(8.55,8.55,.08,64),mat(0x9a9b83));top.position.y=.25;top.receiveShadow=true;scene.add(top);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(7.7,.08,8,90),gold);ring.rotation.x=Math.PI/2;ring.position.y=.31;scene.add(ring);
+for(let i=0;i<16;i++){let a=i/16*Math.PI*2,x=Math.cos(a)*9.1,z=Math.sin(a)*9.1;let p=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,1.5,8),edge);p.position.set(x,.65,z);p.castShadow=true;scene.add(p);let cap=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.12,8),gold);cap.position.set(x,1.42,z);scene.add(cap)}
+function tree(x,z,s=1){let g=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.3*s,1.7*s,7),mat(0x59402d));trunk.position.y=.85*s;trunk.castShadow=true;g.add(trunk);for(let j=0;j<3;j++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.05-j*.12)*s,1),mat([0x315e45,0x3e744d,0x527f51][j]));crown.position.set((j-1)*.25*s,(1.8+j*.42)*s,0);crown.castShadow=true;g.add(crown)}g.position.set(x,0,z);scene.add(g)}
+for(let i=0;i<25;i++){let a=i/25*Math.PI*2;tree(Math.cos(a)*(12+Math.sin(i*7)*2),Math.sin(a)*(12+Math.cos(i*3)*2),.7+(i%4)*.12)}
+// Distant cliffs and ancient pillars
+for(let i=0;i<10;i++){let a=i/10*Math.PI*2;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2.2+(i%3)*.6,0),mat(i%2?0x718b89:0x829b98));rock.position.set(Math.cos(a)*25,1.2,Math.sin(a)*25);rock.scale.y=1.3;rock.castShadow=true;scene.add(rock)}
+function trainer(x,z,coat,skin,hair){let g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.85,4,8),mat(coat));body.position.y=1.15;body.castShadow=true;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),mat(skin));head.position.y=1.95;head.castShadow=true;g.add(head);let cap=new THREE.Mesh(new THREE.SphereGeometry(.31,16,8,0,Math.PI*2,0,Math.PI/2),mat(hair));cap.position.y=2.08;g.add(cap);for(let s of [-1,1]){let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.55,3,7),mat(coat));arm.position.set(s*.43,1.27,.02);arm.rotation.z=s*.28;g.add(arm);let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.55,3,7),mat(0x283642));leg.position.set(s*.19,.43,0);g.add(leg)}g.position.set(x,0,z);g.rotation.y=x<0?-.15:Math.PI+.15;scene.add(g);return g}
+const t1=trainer(-5.4,5.2,0x2777bd,0xe9b58e,0x263342),t2=trainer(5.4,-5.2,0xb64d42,0xc98d68,0x392c2a);
+function ball(x,z){let g=new THREE.Group();let red=new THREE.Mesh(new THREE.SphereGeometry(.32,18,12,0,Math.PI*2,0,Math.PI),mat(0xd93637));let white=new THREE.Mesh(new THREE.SphereGeometry(.32,18,12,0,Math.PI*2,Math.PI/2,Math.PI/2),mat(0xe9edf0));g.add(red,white);let band=new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,24),mat(0x26313b));band.rotation.x=Math.PI/2;g.add(band);let button=new THREE.Mesh(new THREE.CircleGeometry(.09,16),mat(0xffffff));button.position.set(0,0,.315);g.add(button);g.position.set(x,.65,z);scene.add(g);return g}
+const b1=ball(-5.4,5.2),b2=ball(5.4,-5.2);
+function makeCharizard(){let g=new THREE.Group(),orange=mat(0xe87932),belly=mat(0xf4c17b),wing=mat(0x633f37),dark=mat(0x49332c);function add(geo,m,x,y,z,sx=1,sy=1,sz=1){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o}add(new THREE.SphereGeometry(.67,20,16),orange,0,1.05,0, .85,1.1,.7);add(new THREE.SphereGeometry(.48,16,12),belly,0,1.05,.48,.8,1,.25);add(new THREE.SphereGeometry(.43,18,14),orange,0,2.0,.03,.8,.85,.75);add(new THREE.ConeGeometry(.12,.4,8),belly,-.18,1.72,.38,1,1,1);add(new THREE.ConeGeometry(.12,.4,8),belly,.18,1.72,.38,1,1,1);for(let s of [-1,1]){add(new THREE.ConeGeometry(.1,.45,8),belly,s*.28,2.43,.02);let w=add(new THREE.BufferGeometry(),wing, s*.78,1.65,-.08);let verts=new Float32Array([0,0,0,s*.95,.8,-.12,s*1.1,-.25,-.1,s*.45,-.5,0]);w.geometry.setAttribute('position',new THREE.BufferAttribute(verts,3));w.geometry.setIndex([0,1,2,0,2,3]);w.geometry.computeVertexNormals();w.material.side=THREE.DoubleSide;add(new THREE.CapsuleGeometry(.14,.55,3,8),orange,s*.42,.55,0,s>0?1:1,1,1)}let tail=add(new THREE.CapsuleGeometry(.12,1.0,4,8),orange,0,.5,-.7);tail.rotation.x=1.0;let flame=add(new THREE.ConeGeometry(.2,.65,10),mat(0xff9a27),0,.45,-1.35);flame.rotation.x=Math.PI;return g}
+function makeBlastoise(){let g=new THREE.Group(),blue=mat(0x438eb4),shell=mat(0x76513a),rim=mat(0xd6b37b),cream=mat(0xe6d6ad);function add(geo,m,x,y,z,sx=1,sy=1,sz=1){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o}add(new THREE.SphereGeometry(.7,20,16),blue,0,1.0,0,1,.95,.8);add(new THREE.SphereGeometry(.72,20,14),shell,0,1.12,-.32,1.05,1,.55);add(new THREE.TorusGeometry(.67,.1,10,24),rim,0,1.05,-.16,1,1,.85);add(new THREE.SphereGeometry(.43,18,14),blue,0,1.95,.05,.85,.85,.8);add(new THREE.SphereGeometry(.32,16,12),cream,0,1.92,.38,.9,.72,.35);for(let s of [-1,1]){add(new THREE.CylinderGeometry(.12,.18,.85,12),blue,s*.72,.95,.08,.9,1,1);add(new THREE.CylinderGeometry(.13,.18,.65,12),blue,s*.35,.35,.08);let cannon=add(new THREE.CylinderGeometry(.11,.15,.75,12),rim,s*.5,1.72,-.3);cannon.rotation.z=-s*.32;let muzzle=add(new THREE.CylinderGeometry(.16,.16,.08,12),dark,s*.62,2.08,-.42);muzzle.rotation.z=-s*.32;add(new THREE.CylinderGeometry(.16,.2,.55,12),blue,s*.43,.35,.0)}return g}
+const c1=makeCharizard();c1.position.set(-2.2,.3,1.8);c1.rotation.y=-.35;scene.add(c1);
+const c2=makeBlastoise();c2.position.set(2.2,.3,-1.8);c2.rotation.y=Math.PI+.35;scene.add(c2);c1.visible=false;c2.visible=false;
+const particles=[];function burst(pos,color){for(let i=0;i<18;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(color));m.position.copy(pos);scene.add(m);particles.push({m,v:new THREE.Vector3((Math.random()-.5)*.18,Math.random()*.2,(Math.random()-.5)*.18),life:1})}}
+let active=false,turn=0,hp1=180,hp2=180,guard=false,done=false;
+const $=s=>document.querySelector(s),status=$('#status');
+function updateUI(){$('#hp1').style.width=(hp1/180*100)+'%';$('#hp2').style.width=(hp2/180*100)+'%';$('#hptext1').textContent=hp1+' / 180 HP';$('#hptext2').textContent=hp2+' / 180 HP'}
+function message(s){status.textContent=s}
+$('#throw').onclick=()=>{if(active)return;active=true;$('#throw').style.display='none';$('#actions').style.display='grid';b1.visible=false;b2.visible=false;c1.visible=true;c2.visible=true;burst(new THREE.Vector3(-2.2,1.2,1.8),0xffb34d);burst(new THREE.Vector3(2.2,1.2,-1.8),0x6acfff);message('Charizard a Blastoise nastupují! Vyber svůj tah.');};
+function attack(i){if(!active||done||turn!==0)return;let names=['Ohnivý útok','Dračí úder','Rychlý útok','Obranný postoj'],dmg=[34,27,19,0][i];if(i===3){guard=true;message('Charizard zaujímá obranný postoj. Příští zásah bude slabší.')}else{hp2=Math.max(0,hp2-dmg);c1.position.x-=.35;setTimeout(()=>c1.position.x+=.35,180);burst(new THREE.Vector3(2.2,1.5,-1.8),i===0?0xff702e:0xffdf8a);message('Charizard použil '+names[i]+'! Způsobil '+dmg+' poškození.')}updateUI();turn=1;if(hp2<=0){done=true;message('Blastoise omdlel! Charizard vítězí.');return}setTimeout(enemyTurn,1000)}
+function enemyTurn(){if(done)return;let dmg=guard?13:25;guard=false;hp1=Math.max(0,hp1-dmg);c2.position.x+=.3;setTimeout(()=>c2.position.x-=.3,180);burst(new THREE.Vector3(-2.2,1.4,1.8),0x66c9ff);updateUI();if(hp1<=0){done=true;message('Charizard omdlel! Blastoise vítězí.')}else{turn=0;message('Blastoise zaútočil za '+dmg+' poškození. Tvůj tah!')}}
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>attack(+b.dataset.move));
+$('#restart').onclick=()=>{hp1=hp2=180;turn=0;guard=false;done=false;active=false;c1.visible=c2.visible=false;b1.visible=b2.visible=true;$('#throw').style.display='block';$('#actions').style.display='none';updateUI();message('Aréna připravena. Vypusť svého Pokémona!')};
+function animate(t){requestAnimationFrame(animate);let time=t*.001;if(active){c1.position.y=.3+Math.sin(time*2.2)*.045;c2.position.y=.3+Math.sin(time*2.0+1)*.045;c1.rotation.z=Math.sin(time*1.5)*.018;c2.rotation.z=Math.sin(time*1.4+1)*.018}for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.m.position.add(p.v);p.v.y-=.006;p.life-=.025;p.m.scale.setScalar(Math.max(.01,p.life));if(p.life<=0){scene.remove(p.m);particles.splice(i,1)}}renderer.render(scene,camera)}
+animate(0);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+</script>
+</body></html>
