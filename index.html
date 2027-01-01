@@ -17,13 +17,13 @@ button{border:1px solid #88a9bd55;border-radius:11px;background:linear-gradient(
 button:active{transform:scale(.98);filter:brightness(1.25)}button:disabled{opacity:.35}
 #throw{width:100%;background:linear-gradient(180deg,#e7a74f,#a95b27);color:#1d160d;border:1px solid #ffe0a0}
 #restart{width:100%;margin-top:8px;background:#263747}
-.hint{font-size:10px;color:#9eb4c3;text-align:center;margin-top:7px}
+.hint{font-size:10px;color:#9eb4c3;text-align:center;margin-top:7px}\n#cinematic{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;pointer-events:none;background:radial-gradient(ellipse at center,#a72e0c55,transparent 65%);font-size:clamp(24px,6vw,48px);font-weight:950;letter-spacing:2px;text-shadow:0 3px 4px #000,0 0 24px #ff7b18;z-index:5;color:#fff0c2;}
 @media(min-width:700px){.hud{padding:18px 24px}.panel{min-width:230px}.controls{width:360px;align-self:center}.top{padding-top:0}.bottom{padding-bottom:18px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div class="hud">
+<div id="cinematic">INFERNO BURST</div>\n<div class="hud">
  <div class="top">
   <div class="panel"><div class="name">CHARIZARD <span style="color:#ffb36b">◆</span></div><div class="sub">Ohnivý typ · Lv. 50</div><div class="bar"><div id="hp1" class="fill"></div></div><div class="sub" id="hptext1">180 / 180 HP</div></div>
   <div class="panel enemy"><div class="name">BLASTOISE <span style="color:#8edcff">◆</span></div><div class="sub">Vodní typ · Lv. 50</div><div class="bar"><div id="hp2" class="fill"></div></div><div class="sub" id="hptext2">180 / 180 HP</div></div>
@@ -34,7 +34,7 @@ button:active{transform:scale(.98);filter:brightness(1.25)}button:disabled{opaci
    <button id="throw">🔴 VYPUSTIT POKÉMONY</button>
    <div class="actions" id="actions" style="display:none;margin-top:8px">
     <button data-move="0">🔥 Ohnivý útok</button><button data-move="1">🪽 Dračí úder</button>
-    <button data-move="2">⚡ Rychlý útok</button><button data-move="3">🛡️ Obranný postoj</button>
+    <button data-move="2">⚡ Rychlý útok</button><button data-move="3">🛡️ Obranný postoj</button>\n    <button id="special" style="grid-column:1/-1;background:linear-gradient(180deg,#ff9a32,#9e2e16);border-color:#ffd28a;color:#fff4d8">🔥 SPECIÁLNÍ ÚTOK: PEKELNÝ PLAMEN</button>
    </div>
    <button id="restart">↻ Restartovat souboj</button>
    <div class="hint">Prototyp 0.1 · 3D aréna · ovládání dotykem</div>
@@ -79,16 +79,16 @@ function makeBlastoise(){let g=new THREE.Group(),blue=mat(0x438eb4),shell=mat(0x
 const c1=makeCharizard();c1.position.set(-2.2,.3,1.8);c1.rotation.y=-.35;scene.add(c1);
 const c2=makeBlastoise();c2.position.set(2.2,.3,-1.8);c2.rotation.y=Math.PI+.35;scene.add(c2);c1.visible=false;c2.visible=false;
 const particles=[];function burst(pos,color){for(let i=0;i<18;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(color));m.position.copy(pos);scene.add(m);particles.push({m,v:new THREE.Vector3((Math.random()-.5)*.18,Math.random()*.2,(Math.random()-.5)*.18),life:1})}}
-let active=false,turn=0,hp1=180,hp2=180,guard=false,done=false;
+let active=false,turn=0,hp1=180,hp2=180,guard=false,done=false,specialUsed=false,cinema=null;
 const $=s=>document.querySelector(s),status=$('#status');
 function updateUI(){$('#hp1').style.width=(hp1/180*100)+'%';$('#hp2').style.width=(hp2/180*100)+'%';$('#hptext1').textContent=hp1+' / 180 HP';$('#hptext2').textContent=hp2+' / 180 HP'}
-function message(s){status.textContent=s}
+function message(s){status.textContent=s}\nfunction specialAttack(){if(!active||done||turn!==0||specialUsed)return;specialUsed=true;$('#special').disabled=true;turn=1;message('Charizard soustředí veškerou sílu do speciálního útoku!');const overlay=$('#cinematic');overlay.style.display='flex';overlay.textContent='PEKELNÝ PLAMEN';const fire=new THREE.Group();const core=new THREE.Mesh(new THREE.SphereGeometry(.62,24,18),new THREE.MeshBasicMaterial({color:0xffe6a0}));const flame=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),new THREE.MeshBasicMaterial({color:0xff4a0a,transparent:true,opacity:.8}));flame.scale.set(1.35,1.35,1.35);fire.add(flame,core);for(let i=0;i<3;i++){let ring=new THREE.Mesh(new THREE.TorusGeometry(.9+i*.22,.055,8,32),new THREE.MeshBasicMaterial({color:i===1?0xffd15c:0xff6a16,transparent:true,opacity:.9}));ring.rotation.x=Math.PI/2+i*.45;fire.add(ring)}fire.position.set(-2.2,1.7,1.8);scene.add(fire);const light=new THREE.PointLight(0xff5b16,5,12);light.position.copy(fire.position);scene.add(light);cinema={fire,light,start:Date.now(),from:camera.position.clone(),look: new THREE.Vector3(0,1.3,0),phase:0};}\n$('#special').onclick=specialAttack;
 $('#throw').onclick=()=>{if(active)return;active=true;$('#throw').style.display='none';$('#actions').style.display='grid';b1.visible=false;b2.visible=false;c1.visible=true;c2.visible=true;burst(new THREE.Vector3(-2.2,1.2,1.8),0xffb34d);burst(new THREE.Vector3(2.2,1.2,-1.8),0x6acfff);message('Charizard a Blastoise nastupují! Vyber svůj tah.');};
 function attack(i){if(!active||done||turn!==0)return;let names=['Ohnivý útok','Dračí úder','Rychlý útok','Obranný postoj'],dmg=[34,27,19,0][i];if(i===3){guard=true;message('Charizard zaujímá obranný postoj. Příští zásah bude slabší.')}else{hp2=Math.max(0,hp2-dmg);c1.position.x-=.35;setTimeout(()=>c1.position.x+=.35,180);burst(new THREE.Vector3(2.2,1.5,-1.8),i===0?0xff702e:0xffdf8a);message('Charizard použil '+names[i]+'! Způsobil '+dmg+' poškození.')}updateUI();turn=1;if(hp2<=0){done=true;message('Blastoise omdlel! Charizard vítězí.');return}setTimeout(enemyTurn,1000)}
 function enemyTurn(){if(done)return;let dmg=guard?13:25;guard=false;hp1=Math.max(0,hp1-dmg);c2.position.x+=.3;setTimeout(()=>c2.position.x-=.3,180);burst(new THREE.Vector3(-2.2,1.4,1.8),0x66c9ff);updateUI();if(hp1<=0){done=true;message('Charizard omdlel! Blastoise vítězí.')}else{turn=0;message('Blastoise zaútočil za '+dmg+' poškození. Tvůj tah!')}}
 document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>attack(+b.dataset.move));
-$('#restart').onclick=()=>{hp1=hp2=180;turn=0;guard=false;done=false;active=false;c1.visible=c2.visible=false;b1.visible=b2.visible=true;$('#throw').style.display='block';$('#actions').style.display='none';updateUI();message('Aréna připravena. Vypusť svého Pokémona!')};
-function animate(t){requestAnimationFrame(animate);let time=t*.001;if(active){c1.position.y=.3+Math.sin(time*2.2)*.045;c2.position.y=.3+Math.sin(time*2.0+1)*.045;c1.rotation.z=Math.sin(time*1.5)*.018;c2.rotation.z=Math.sin(time*1.4+1)*.018}for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.m.position.add(p.v);p.v.y-=.006;p.life-=.025;p.m.scale.setScalar(Math.max(.01,p.life));if(p.life<=0){scene.remove(p.m);particles.splice(i,1)}}renderer.render(scene,camera)}
+$('#restart').onclick=()=>{if(cinema){scene.remove(cinema.fire);scene.remove(cinema.light);cinema=null;$('#cinematic').style.display='none';camera.position.set(0,8.5,19);camera.lookAt(0,1.3,0)}hp1=hp2=180;turn=0;guard=false;done=false;active=false;specialUsed=false;$('#special').disabled=false;c1.visible=c2.visible=false;b1.visible=b2.visible=true;$('#throw').style.display='block';$('#actions').style.display='none';updateUI();message('Aréna připravena. Vypusť svého Pokémona!')};
+function overlayDone(){const overlay=$('#cinematic');overlay.style.display='none';hp2=Math.max(0,hp2-72);updateUI();message('SPECIÁLNÍ ÚTOK! Pekelný plamen způsobil 72 poškození!');if(hp2<=0){done=true;message('Blastoise omdlel! Charizard vítězí!');}else setTimeout(enemyTurn,900)}\nfunction animate(t){requestAnimationFrame(animate);let time=t*.001;if(cinema){let elapsed=(Date.now()-cinema.start)/1000;let p=Math.min(1,elapsed/2.5);if(elapsed<.75){camera.position.lerpVectors(cinema.from,new THREE.Vector3(-3.2,4.2,9),Math.min(1,elapsed/.75));camera.lookAt(-1,1.4,0);cinema.fire.scale.setScalar(.7+elapsed*1.1);cinema.fire.rotation.y+=.045;cinema.fire.position.set(-2.2,1.7,1.8)}else{let q=Math.min(1,(elapsed-.75)/.85);cinema.fire.position.lerpVectors(new THREE.Vector3(-2.2,1.7,1.8),new THREE.Vector3(2.2,1.8,-1.8),q);cinema.fire.scale.setScalar(1.6+Math.sin(elapsed*25)*.12);cinema.fire.rotation.y+=.12;cinema.light.position.copy(cinema.fire.position);if(elapsed>1.6&&cinema.phase===0){cinema.phase=1;burst(new THREE.Vector3(2.2,1.7,-1.8),0xff6a16);burst(new THREE.Vector3(2.2,1.7,-1.8),0xffe29a);}}if(elapsed>2.35){scene.remove(cinema.fire);scene.remove(cinema.light);cinema=null;camera.position.set(0,8.5,19);camera.lookAt(0,1.3,0);overlayDone();}}if(active){c1.position.y=.3+Math.sin(time*2.2)*.045;c2.position.y=.3+Math.sin(time*2.0+1)*.045;c1.rotation.z=Math.sin(time*1.5)*.018;c2.rotation.z=Math.sin(time*1.4+1)*.018}for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.m.position.add(p.v);p.v.y-=.006;p.life-=.025;p.m.scale.setScalar(Math.max(.01,p.life));if(p.life<=0){scene.remove(p.m);particles.splice(i,1)}}renderer.render(scene,camera)}
 animate(0);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 </script>
